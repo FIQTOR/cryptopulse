@@ -3,8 +3,10 @@ import { api } from '../lib/api';
 import { useSettings, useWatchlist } from '../lib/store';
 import { CoinTable } from '../components/CoinTable';
 import { EmptyState, Skeleton } from '../components/ui';
+import { useT } from '../lib/i18n';
 
 export function WatchlistPage() {
+  const t = useT();
   const currency = useSettings((s) => s.currency);
   const ids = useWatchlist((s) => s.ids);
 
@@ -18,7 +20,7 @@ export function WatchlistPage() {
   const coins = (marketsQ.data ?? []).filter((c) => ids.includes(c.id));
 
   if (coins.length === 0)
-    return <EmptyState title="Your watchlist is empty" hint="Tap the ★ on any coin to add it here." />;
+    return <EmptyState title={t('watchlist.empty')} hint={t('watchlist.hint')} />;
 
-  return <CoinTable coins={coins} currency={currency} title="Watchlist" live />;
+  return <CoinTable coins={coins} currency={currency} title={t('watchlist.title')} live />;
 }

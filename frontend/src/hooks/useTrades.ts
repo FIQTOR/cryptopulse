@@ -15,33 +15,56 @@ export function useTrades(binanceSymbol: string | null, limit = MAX_TRADES) {
   const pausedRef = useRef(false);
 
   useEffect(() => {
-    if (!binanceSymbol) return;
-    const ws = new WebSocket(liveSocketUrl());
+    setTrades([]);
+    setConnected(false);
     pausedRef.current = false;
     setPaused(false);
+    if (!binanceSymbol) return;
 
-    ws.onopen = () => {
-      setConnected(true);
-      ws.send(JSON.stringify({ type: 'trades', symbol: binanceSymbol }));
-    };
-    ws.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data) as TradeTick & { error?: string };
-        if (msg.error) return;
-        if (msg.stream === 'trade' && !pausedRef.current) {
-          setTrades((prev) => [msg, ...prev].slice(0, limit));
+    let disposed = false;
+    let ws: WebSocket | null = null;
+    let timer: number | undefined;
+    let retry = 0;
+
+    const connect = () => {
+      ws = new WebSocket(liveSocketUrl());
+
+      ws.onopen = () => {
+        if (disposed) return;
+        retry = 0;
+        setConnected(true);
+        ws?.send(JSON.stringify({ type: 'trades', symbol: binanceSymbol }));
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data) as TradeTick & { error?: string };
+          if (msg.error) return;
+          if (msg.stream === 'trade' && !pausedRef.current) {
+            setTrades((prev) => [msg, ...prev].slice(0, limit));
+          }
+        } catch {
+          /* ignore */
         }
-      } catch {
-        /* ignore */
-      }
+      };
+
+      ws.onclose = () => {
+        if (disposed) return;
+        setConnected(false);
+        const delay = Math.min(15_000, 1000 * 2 ** Math.min(retry, 4));
+        retry++;
+        timer = window.setTimeout(connect, delay);
+      };
+
+      ws.onerror = () => ws?.close();
     };
-    ws.onclose = () => setConnected(false);
-    ws.onerror = () => setConnected(false);
+
+    connect();
 
     return () => {
-      ws.close();
-      setConnected(false);
-      setTrades([]);
+      disposed = true;
+      if (timer) clearTimeout(timer);
+      ws?.close();
     };
   }, [binanceSymbol, limit]);
 

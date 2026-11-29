@@ -1,9 +1,9 @@
 {
   "name": "cryptopulse-backend",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "CryptoPulse backend - proxy & cache for free crypto APIs (CoinGecko, Binance, alternative.me)",
+  "description": "CryptoPulse backend - analytics API, derivatives, on-chain, alerts and optional AI over free sources",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -13,20 +13,27 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-rate-limit": "^7.4.0",
+    "helmet": "^8.3.0",
     "node-cache": "^5.1.2",
     "node-cron": "^3.0.3",
+    "web-push": "^4.0.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
-    "@types/node": "^22.5.0",
+    "@types/node": "^24.19.2",
     "@types/node-cron": "^3.0.11",
+    "@types/supertest": "^7.2.1",
+    "@types/web-push": "^3.6.4",
     "@types/ws": "^8.5.12",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.0",
     "typescript": "^5.6.2",
     "vitest": "^2.1.1"

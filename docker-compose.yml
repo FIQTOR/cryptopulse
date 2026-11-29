@@ -1,0 +1,19 @@
+services:
+  cryptopulse:
+    build:
+      context: .
+    ports:
+      - '8787:8787'
+    env_file:
+      - backend/.env
+    environment:
+      NODE_ENV: production
+      SERVE_STATIC: '1'
+      STATIC_DIR: /app/public
+      DATA_DIR: /app/data
+    volumes:
+      - cryptopulse-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cryptopulse-data:

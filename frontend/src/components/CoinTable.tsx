@@ -1,27 +1,82 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { Currency, MarketCoin } from '../lib/types';
 import { classForChange, formatCompact, formatCurrency, formatPercent } from '../lib/format';
 import { Sparkline } from './Sparkline';
 import { WatchToggle } from './WatchToggle';
+import { CoinAvatar } from './CoinAvatar';
 import { useLivePrices } from '../hooks/useLivePrices';
+import { usePriceFlash } from '../hooks/usePriceFlash';
 import { useFxRates } from '../hooks/useFxRates';
 import { Card } from './ui';
 import { clsx } from 'clsx';
 
 type SortKey = 'market_cap_rank' | 'current_price' | 'price_change_percentage_24h';
 
+function SortHeader({
+  label,
+  active,
+  dir,
+  onClick,
+  className,
+}: {
+  label: string;
+  active: boolean;
+  dir: 'asc' | 'desc';
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <th
+      aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      className={clsx('px-3 py-2 font-normal', className)}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        className="inline-flex items-center gap-1 hover:text-slate-200"
+      >
+        {label}
+        {active &&
+          (dir === 'asc' ? (
+            <ArrowUp size={12} aria-hidden />
+          ) : (
+            <ArrowDown size={12} aria-hidden />
+          ))}
+      </button>
+    </th>
+  );
+}
+
+/** Price with a green/red blink on each live tick move. */
+function FlashPrice({ value, currency }: { value: number; currency: Currency }) {
+  const flash = usePriceFlash(value);
+  return (
+    <span
+      key={flash.key}
+      className={clsx(
+        flash.dir === 'up' && 'flash-up',
+        flash.dir === 'down' && 'flash-down',
+      )}
+    >
+      {formatCurrency(value, currency)}
+    </span>
+  );
+}
+
 export function CoinTable({
   coins,
   currency,
   title,
   live = false,
+  advanced = true,
 }: {
   coins: MarketCoin[];
   currency: Currency;
   title?: string;
   live?: boolean;
+  advanced?: boolean;
 }) {
   const navigate = useNavigate();
   const fx = useFxRates();
@@ -59,22 +114,28 @@ export function CoinTable({
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-slate-500">
             <tr className="border-b border-[var(--color-border)]">
-              <th className="px-3 py-2">#</th>
-              <th className="px-3 py-2">Coin</th>
-              <th
-                className="cursor-pointer px-3 py-2 text-right"
+              <th className="px-3 py-2 font-normal">#</th>
+              <th className="px-3 py-2 font-normal">Coin</th>
+              <SortHeader
+                label="Price"
+                active={sort.key === 'current_price'}
+                dir={sort.dir}
                 onClick={() => toggleSort('current_price')}
-              >
-                Price {sort.key === 'current_price' && (sort.dir === 'asc' ? <ArrowUp size={12} className="inline" /> : <ArrowDown size={12} className="inline" />)}
-              </th>
-              <th
-                className="cursor-pointer px-3 py-2 text-right"
+                className="text-right"
+              />
+              <SortHeader
+                label="24h"
+                active={sort.key === 'price_change_percentage_24h'}
+                dir={sort.dir}
                 onClick={() => toggleSort('price_change_percentage_24h')}
-              >
-                24h
-              </th>
-              <th className="hidden px-3 py-2 text-right sm:table-cell">Market Cap</th>
-              <th className="hidden px-3 py-2 text-right md:table-cell">7d</th>
+                className="text-right"
+              />
+              {advanced && (
+                <th className="hidden px-3 py-2 text-right font-normal sm:table-cell">Market Cap</th>
+              )}
+              {advanced && (
+                <th className="hidden px-3 py-2 text-right font-normal md:table-cell">7d</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -82,43 +143,61 @@ export function CoinTable({
               const tick = ticks[`${c.symbol.toUpperCase()}USDT`];
               const price = tick ? tick.price * rate : c.current_price;
               const change24 = tick?.changePercent ?? c.price_change_percentage_24h;
+              const href = `/coin/${c.id}`;
               return (
                 <tr
                   key={c.id}
-                  onClick={() => navigate(`/coin/${c.id}`)}
-                  className="cursor-pointer border-b border-[var(--color-border)]/50 transition hover:bg-[var(--color-surface-2)]"
+                  tabIndex={0}
+                  onClick={() => navigate(href)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(href);
+                    }
+                  }}
+                  className="cursor-pointer border-b border-[var(--color-border)]/50 transition hover:bg-[var(--color-surface-2)] focus-visible:bg-[var(--color-surface-2)] focus-visible:outline-none"
                 >
                   <td className="px-3 py-2 text-slate-500">{c.market_cap_rank}</td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
                       <WatchToggle id={c.id} />
-                      <img src={c.image} alt="" className="h-6 w-6 rounded-full" />
-                      <span className="font-medium">{c.name}</span>
+                      <CoinAvatar src={c.image} name={c.name} size={24} />
+                      <Link
+                        to={href}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-medium hover:text-accent hover:underline"
+                      >
+                        {c.name}
+                      </Link>
                       <span className="text-xs uppercase text-slate-500">{c.symbol}</span>
                     </div>
                   </td>
-                  <td className={clsx('px-3 py-2 text-right tabular', tick && 'flash')}>
-                    {formatCurrency(price, currency)}
+                  <td className="px-3 py-2 text-right tabular">
+                    {tick ? <FlashPrice value={price} currency={currency} /> : formatCurrency(price, currency)}
                   </td>
                   <td className={clsx('px-3 py-2 text-right tabular', classForChange(change24))}>
                     {formatPercent(change24)}
                   </td>
-                  <td className="hidden px-3 py-2 text-right tabular sm:table-cell">
-                    {formatCompact(c.market_cap, currency)}
-                  </td>
-                  <td className="hidden px-3 py-2 md:table-cell">
-                    <div className="flex items-center justify-end gap-3">
-                      <span className={classForChange(c.price_change_percentage_7d_in_currency)}>
-                        {formatPercent(c.price_change_percentage_7d_in_currency)}
-                      </span>
-                      {c.sparkline_in_7d?.price && (
-                        <Sparkline
-                          data={c.sparkline_in_7d.price}
-                          positive={(c.price_change_percentage_7d_in_currency ?? 0) >= 0}
-                        />
-                      )}
-                    </div>
-                  </td>
+                  {advanced && (
+                    <td className="hidden px-3 py-2 text-right tabular sm:table-cell">
+                      {formatCompact(c.market_cap, currency)}
+                    </td>
+                  )}
+                  {advanced && (
+                    <td className="hidden px-3 py-2 md:table-cell">
+                      <div className="flex items-center justify-end gap-3">
+                        <span className={classForChange(c.price_change_percentage_7d_in_currency)}>
+                          {formatPercent(c.price_change_percentage_7d_in_currency)}
+                        </span>
+                        {c.sparkline_in_7d?.price && (
+                          <Sparkline
+                            data={c.sparkline_in_7d.price}
+                            positive={(c.price_change_percentage_7d_in_currency ?? 0) >= 0}
+                          />
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               );
             })}

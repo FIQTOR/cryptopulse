@@ -1,6 +1,12 @@
 node_modules
 dist
 .env
+.env.local
 *.log
 .DS_Store
 tsconfig.tsbuildinfo
+data
+backend/data
+coverage
+test-results
+playwright-report

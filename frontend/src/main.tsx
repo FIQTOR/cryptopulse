@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { applyTheme } from './lib/store';
+import { api } from './lib/api';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -30,6 +31,24 @@ function initialTheme(): 'dark' | 'light' {
 }
 
 applyTheme(initialTheme());
+
+// Lightweight error monitoring: POST to the backend log/metrics endpoint.
+// Telemetry must never throw or block the UI.
+window.addEventListener('error', (event) => {
+  api.clientError({
+    message: event.message || 'window error',
+    stack: event.error instanceof Error ? event.error.stack : undefined,
+    url: location.href,
+  });
+});
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason;
+  api.clientError({
+    message: reason instanceof Error ? reason.message : String(reason),
+    stack: reason instanceof Error ? reason.stack : undefined,
+    url: location.href,
+  });
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

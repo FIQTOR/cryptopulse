@@ -21,6 +21,8 @@ export function CoinChartCard({
   height?: number;
 }) {
   const currency = useSettings((s) => s.currency);
+  const indicatorParams = useSettings((s) => s.indicatorParams);
+  const setIndicatorParams = useSettings((s) => s.setIndicatorParams);
   const [range, setRange] = useState<ChartRange>('7');
   const [chartType, setChartType] = useState<ChartType>('area');
   const [indicators, setIndicators] = useState<IndicatorConfig>(DEFAULT_INDICATORS);
@@ -56,6 +58,8 @@ export function CoinChartCard({
           onRangeChange={setRange}
           chartType={chartType}
           onChartTypeChange={setChartType}
+          params={indicatorParams}
+          onParamsChange={setIndicatorParams}
           height={height}
         />
       ) : (

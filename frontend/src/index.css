@@ -107,6 +107,40 @@ button {
   animation: pulse-fade 0.7s ease-out;
 }
 
+/* Price tick direction: blink the text green/red for a moment. */
+@keyframes price-blink-up {
+  0%,
+  100% {
+    color: var(--color-up);
+  }
+  50% {
+    color: var(--color-text);
+  }
+}
+@keyframes price-blink-down {
+  0%,
+  100% {
+    color: var(--color-down);
+  }
+  50% {
+    color: var(--color-text);
+  }
+}
+.flash-up {
+  animation: price-blink-up 0.45s ease-in-out 2;
+}
+.flash-down {
+  animation: price-blink-down 0.45s ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-up,
+  .flash-down {
+    animation: none;
+    color: inherit;
+  }
+}
+
 /* ---------------------------------------------------------------
  * Light-mode remap of the hardcoded slate text colors used across
  * components. Keeps every file untouched while remaining readable.
