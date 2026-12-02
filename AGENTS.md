@@ -256,3 +256,9 @@ MIT — see `LICENSE`. By contributing you agree your work is released under it.
 ## 11. Caveman Mode
 
 `caveman on` — Respond in ultra-concise, terse caveman style: drop filler, articles, and pleasantries. Keep technical accuracy, code, file paths, and symbol names intact.
+
+### 🧠 Memory & Token Optimization (RTK, Ponytail, Headroom)
+
+- **RTK (Strict File Filtering):** Never read `node_modules`, `dist`, `build`, `.git`, lock files, `.env`, or binaries. Use targeted `grep`/line ranges only.
+- **Ponytail (Context Compression):** Summarize progress in 3 ultra-concise bullets after major milestones or >10-15 turns.
+- **Headroom (Context Buffer):** Max 2-3 active files in context; batch independent tool calls and avoid re-reading unchanged files.
