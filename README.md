@@ -13,7 +13,7 @@ alerts, and news. **100% free data sources, no paid APIs, no accounts required.*
 
 ## 📸 Screenshots
 
-| Home — Bitcoin hero chart, top markets & hot news | Coin detail — Binance-style layout |
+| Home — CoinMarketCap-style market overview, highlights & live table | Coin detail — live chart & analytics |
 | :---: | :---: |
 | ![Home (dark)](./docs/screenshots/home-dark.png) | ![Coin detail](./docs/screenshots/coin-dark.png) |
 
