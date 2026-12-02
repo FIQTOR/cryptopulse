@@ -10,32 +10,32 @@
 html.dark {
   color-scheme: dark;
 
-  --color-bg: #0b0f19;
-  --color-surface: #111827;
-  --color-surface-2: #1a2233;
-  --color-border: #24304a;
+  --color-bg: #0d1421;
+  --color-surface: #171f30;
+  --color-surface-2: #1e273a;
+  --color-border: #222d42;
 
-  --color-text: #e5e7eb;
-  --color-text-muted: #94a3b8; /* slate-400 */
-  --color-text-subtle: #64748b; /* slate-500 */
-  --color-text-strong: #f1f5f9; /* hover targets */
+  --color-text: #eff2f5;
+  --color-text-muted: #a1a7bb;
+  --color-text-subtle: #616e85;
+  --color-text-strong: #ffffff;
 
-  --color-scrollbar: #24304a;
-  --color-scrollbar-hover: #334155;
+  --color-scrollbar: #222d42;
+  --color-scrollbar-hover: #32405c;
 }
 
 html.light {
   color-scheme: light;
 
-  --color-bg: #f6f8fb;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #eef2f7;
-  --color-border: #d8e0ec;
+  --color-surface-2: #eff2f5;
+  --color-border: #e5e9f0;
 
-  --color-text: #0f172a;
-  --color-text-muted: #5b6b82;
-  --color-text-subtle: #7b8aa1;
-  --color-text-strong: #0f172a;
+  --color-text: #0d1421;
+  --color-text-muted: #58667e;
+  --color-text-subtle: #808a9d;
+  --color-text-strong: #0d1421;
 
   --color-scrollbar: #cbd5e1;
   --color-scrollbar-hover: #94a3b8;
@@ -46,9 +46,9 @@ html.light {
   --color-surface: var(--color-surface);
   --color-surface-2: var(--color-surface-2);
   --color-border: var(--color-border);
-  --color-accent: #22d3ee;
-  --color-up: #22c55e;
-  --color-down: #ef4444;
+  --color-accent: #3861fb;
+  --color-up: #16c784;
+  --color-down: #ea3943;
 }
 
 html,
@@ -107,30 +107,40 @@ button {
   animation: pulse-fade 0.7s ease-out;
 }
 
-/* Price tick direction: blink the text green/red for a moment. */
+/* Price tick direction: blink background & text green/red for a moment. */
 @keyframes price-blink-up {
   0%,
-  100% {
+  60% {
     color: var(--color-up);
+    background-color: rgba(22, 199, 132, 0.24);
   }
-  50% {
+  100% {
     color: var(--color-text);
+    background-color: transparent;
   }
 }
 @keyframes price-blink-down {
   0%,
-  100% {
+  60% {
     color: var(--color-down);
+    background-color: rgba(234, 57, 67, 0.24);
   }
-  50% {
+  100% {
     color: var(--color-text);
+    background-color: transparent;
   }
+}
+.flash-up,
+.flash-down {
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  margin: -0.125rem -0.375rem;
 }
 .flash-up {
-  animation: price-blink-up 0.45s ease-in-out 2;
+  animation: price-blink-up 0.45s ease-out 2;
 }
 .flash-down {
-  animation: price-blink-down 0.45s ease-in-out 2;
+  animation: price-blink-down 0.45s ease-out 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -138,6 +148,7 @@ button {
   .flash-down {
     animation: none;
     color: inherit;
+    background-color: transparent;
   }
 }
 
@@ -162,10 +173,10 @@ html.light .hover\:text-slate-400:hover {
 
 /* Ensure the up/down/accent stay legible on light surfaces. */
 html.light .text-up {
-  color: #15803d;
+  color: #16c784;
 }
 html.light .text-down {
-  color: #b91c1c;
+  color: #ea3943;
 }
 
 .input {
@@ -187,7 +198,7 @@ html.light .text-down {
 .btn-accent {
   border-radius: 0.5rem;
   background: var(--color-accent);
-  color: #06222a;
+  color: #ffffff;
   font-weight: 600;
   padding: 0.5rem 0.9rem;
   font-size: 0.875rem;

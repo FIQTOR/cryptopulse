@@ -343,7 +343,7 @@ export function PriceChart({
                   onClick={() => onRangeChange(r.key)}
                   className={clsx(
                     'rounded-md px-2.5 py-1 text-xs font-medium transition',
-                    range === r.key ? 'bg-accent text-black' : 'text-slate-400 hover:text-slate-200',
+                    range === r.key ? 'bg-accent text-white' : 'text-slate-400 hover:text-slate-200',
                   )}
                 >
                   {r.label}
@@ -358,7 +358,7 @@ export function PriceChart({
                   onClick={() => onChartTypeChange(t.key)}
                   className={clsx(
                     'rounded-md px-2.5 py-1 text-xs font-medium transition',
-                    chartType === t.key ? 'bg-accent text-black' : 'text-slate-400 hover:text-slate-200',
+                    chartType === t.key ? 'bg-accent text-white' : 'text-slate-400 hover:text-slate-200',
                   )}
                 >
                   {t.label}

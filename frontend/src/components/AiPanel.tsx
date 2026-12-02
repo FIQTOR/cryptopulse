@@ -62,7 +62,7 @@ export function AiPanel({
               aria-pressed={lang === l}
               className={clsx(
                 'rounded-md px-2 py-0.5 uppercase',
-                lang === l ? 'bg-accent text-black' : 'text-slate-400 hover:text-slate-200',
+                lang === l ? 'bg-accent text-white' : 'text-slate-400 hover:text-slate-200',
               )}
             >
               {l}

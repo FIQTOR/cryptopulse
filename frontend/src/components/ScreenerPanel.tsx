@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Download, Filter, RotateCcw, Save } from 'lucide-react';
 import type { Currency, MarketCoin } from '../lib/types';
-import { CoinTable } from './CoinTable';
+import { CoinTable, type TablePagination } from './CoinTable';
 import { Card } from './ui';
 import { downloadCsv } from '../lib/export';
 import { useT } from '../lib/i18n';
@@ -49,13 +49,16 @@ function num(value: string): number | null {
 export function ScreenerPanel({
   coins,
   currency,
+  pagination,
 }: {
   coins: MarketCoin[];
   currency: Currency;
+  pagination?: TablePagination;
 }) {
   const t = useT();
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [saved, setSaved] = useState<Record<string, Filters>>(() => readSaved());
+  const [showFilters, setShowFilters] = useState(false);
 
   const filtered = useMemo(() => {
     const minVolume = num(filters.minVolume);
@@ -129,85 +132,108 @@ export function ScreenerPanel({
       })),
     );
 
+  const PRESETS: { id: Filters['preset']; label: string }[] = [
+    { id: 'all', label: t('common.all') },
+    { id: 'large', label: 'Large Cap' },
+    { id: 'volume', label: 'Top Volume' },
+    { id: 'gainers7d', label: 'Gainers 7d' },
+    { id: 'momentum', label: 'Momentum' },
+    { id: 'losers30d', label: 'Losers 30d' },
+  ];
+
   return (
     <div className="space-y-3">
-      <Card>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-sm font-semibold">
-            <Filter size={15} /> {t('markets.screener')}
-          </div>
-          <span className="text-xs text-slate-500">
-            {filtered.length}/{coins.length} · {t('markets.scanHint')}
-          </span>
-          <div className="ml-auto flex flex-wrap gap-1">
-            <button type="button" onClick={save} className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-2 py-1 text-xs hover:text-accent">
-              <Save size={12} /> {t('markets.saveView')}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => patch({ preset: p.id })}
+              className={
+                filters.preset === p.id
+                  ? 'rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white'
+                  : 'rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200'
+              }
+            >
+              {p.label}
             </button>
-            <button type="button" onClick={exportCsv} className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-2 py-1 text-xs hover:text-accent">
-              <Download size={12} /> CSV
-            </button>
-            <button type="button" onClick={() => setFilters(EMPTY)} className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-2 py-1 text-xs hover:text-accent">
-              <RotateCcw size={12} /> {t('common.reset')}
-            </button>
-          </div>
+          ))}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <input
-            className="input"
+            className="input w-44 py-1 text-xs"
             placeholder={`${t('common.search')}…`}
             value={filters.query}
             onChange={(e) => patch({ query: e.target.value })}
             aria-label={t('common.search')}
           />
-          <input
-            className="input"
-            type="number"
-            min={0}
-            placeholder={`${t('markets.minVolume')} (${currency.toUpperCase()})`}
-            value={filters.minVolume}
-            onChange={(e) => patch({ minVolume: e.target.value })}
-            aria-label={t('markets.minVolume')}
-          />
-          <select
-            className="input"
-            value={filters.preset}
-            onChange={(e) => patch({ preset: e.target.value as Filters['preset'] })}
-            aria-label={t('markets.preset')}
+          <button
+            type="button"
+            onClick={() => setShowFilters((s) => !s)}
+            className={
+              showFilters
+                ? 'flex items-center gap-1 rounded-lg border border-accent bg-accent/10 px-2.5 py-1.5 text-xs font-semibold text-accent'
+                : 'flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-accent'
+            }
           >
-            <option value="all">{t('common.all')}</option>
-            <option value="large">Large cap</option>
-            <option value="volume">Top volume</option>
-            <option value="gainers7d">Gainers 7d</option>
-            <option value="momentum">Momentum (24h + 7d)</option>
-            <option value="losers30d">Losers 30d</option>
-          </select>
-          <div className="flex gap-2">
-            <input className="input" type="number" placeholder="24h min %" value={filters.min24} onChange={(e) => patch({ min24: e.target.value })} aria-label="24h minimum" />
-            <input className="input" type="number" placeholder="24h max %" value={filters.max24} onChange={(e) => patch({ max24: e.target.value })} aria-label="24h maximum" />
-          </div>
-          <input className="input" type="number" placeholder="7d min %" value={filters.min7} onChange={(e) => patch({ min7: e.target.value })} aria-label="7d minimum" />
-          <input className="input" type="number" placeholder="30d min %" value={filters.min30} onChange={(e) => patch({ min30: e.target.value })} aria-label="30d minimum" />
-          <label className="flex items-center gap-2 text-sm text-slate-300">
-            <input type="checkbox" checked={filters.gainersOnly} onChange={(e) => patch({ gainersOnly: e.target.checked })} />
-            {t('markets.onlyGainers')}
-          </label>
-          <select
-            className="input"
-            value=""
-            onChange={(e) => {
-              const view = saved[e.target.value];
-              if (view) setFilters(view);
-            }}
-            aria-label={t('markets.viewSaved')}
-          >
-            <option value="">{t('markets.viewSaved')}</option>
-            {Object.keys(saved).map((name) => (
-              <option key={name} value={name}>{name}</option>
-            ))}
-          </select>
+            <Filter size={12} /> {t('markets.filters')}
+          </button>
+          <button type="button" onClick={save} className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs hover:text-accent">
+            <Save size={12} /> {t('markets.saveView')}
+          </button>
+          <button type="button" onClick={exportCsv} className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs hover:text-accent">
+            <Download size={12} /> CSV
+          </button>
+          <button type="button" onClick={() => setFilters(EMPTY)} className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs hover:text-accent">
+            <RotateCcw size={12} /> {t('common.reset')}
+          </button>
         </div>
-      </Card>
+      </div>
+
+      {showFilters && (
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>{filtered.length}/{coins.length} · {t('markets.scanHint')}</span>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <input
+              className="input"
+              type="number"
+              min={0}
+              placeholder={`${t('markets.minVolume')} (${currency.toUpperCase()})`}
+              value={filters.minVolume}
+              onChange={(e) => patch({ minVolume: e.target.value })}
+              aria-label={t('markets.minVolume')}
+            />
+            <div className="flex gap-2">
+              <input className="input" type="number" placeholder="24h min %" value={filters.min24} onChange={(e) => patch({ min24: e.target.value })} aria-label="24h minimum" />
+              <input className="input" type="number" placeholder="24h max %" value={filters.max24} onChange={(e) => patch({ max24: e.target.value })} aria-label="24h maximum" />
+            </div>
+            <input className="input" type="number" placeholder="7d min %" value={filters.min7} onChange={(e) => patch({ min7: e.target.value })} aria-label="7d minimum" />
+            <input className="input" type="number" placeholder="30d min %" value={filters.min30} onChange={(e) => patch({ min30: e.target.value })} aria-label="30d minimum" />
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input type="checkbox" checked={filters.gainersOnly} onChange={(e) => patch({ gainersOnly: e.target.checked })} />
+              {t('markets.onlyGainers')}
+            </label>
+            <select
+              className="input"
+              value=""
+              onChange={(e) => {
+                const view = saved[e.target.value];
+                if (view) setFilters(view);
+              }}
+              aria-label={t('markets.viewSaved')}
+            >
+              <option value="">{t('markets.viewSaved')}</option>
+              {Object.keys(saved).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </div>
+        </Card>
+      )}
 
       {filtered.length === 0 ? (
         <Card className="py-8 text-center text-sm text-slate-500">
@@ -217,7 +243,13 @@ export function ScreenerPanel({
           </button>
         </Card>
       ) : (
-        <CoinTable coins={filtered} currency={currency} title={t('markets.topCoins')} live />
+        <CoinTable
+          coins={filtered}
+          currency={currency}
+          title={t('markets.topCoins')}
+          live
+          pagination={pagination}
+        />
       )}
     </div>
   );

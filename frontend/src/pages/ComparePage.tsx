@@ -132,7 +132,7 @@ export function ComparePage() {
                 onClick={() => setDays(r)}
                 className={clsx(
                   'rounded-md px-2.5 py-1 text-xs',
-                  days === r ? 'bg-accent text-black' : 'text-slate-400 hover:text-slate-200',
+                  days === r ? 'bg-accent text-white' : 'text-slate-400 hover:text-slate-200',
                 )}
               >
                 {r === '365' ? '1Y' : `${r}D`}

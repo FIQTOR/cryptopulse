@@ -6,7 +6,7 @@ export function Card({ className, children }: PropsWithChildren<{ className?: st
     <div
       className={clsx(
         'rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4',
-        'shadow-sm',
+        'shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
         className,
       )}
     >

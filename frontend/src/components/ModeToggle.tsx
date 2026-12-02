@@ -20,7 +20,7 @@ export function ModeToggle() {
         title="Mode simpel: hanya data penting"
         className={clsx(
           'flex items-center gap-1 rounded-md px-2 py-1 transition',
-          mode === 'simple' ? 'bg-accent text-black' : 'text-slate-400 hover:text-slate-200',
+          mode === 'simple' ? 'bg-accent text-white' : 'text-slate-400 hover:text-slate-200',
         )}
       >
         <GraduationCap size={13} />
@@ -33,7 +33,7 @@ export function ModeToggle() {
         title="Mode lanjutan: indikator, order book, metrik lengkap"
         className={clsx(
           'flex items-center gap-1 rounded-md px-2 py-1 transition',
-          mode === 'advanced' ? 'bg-accent text-black' : 'text-slate-400 hover:text-slate-200',
+          mode === 'advanced' ? 'bg-accent text-white' : 'text-slate-400 hover:text-slate-200',
         )}
       >
         <LineChart size={13} />
