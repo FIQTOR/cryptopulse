@@ -252,3 +252,12 @@ You are free to use, modify, and distribute it (including commercially) as long
 as you keep the copyright notice. No warranty is provided.
 
 Feel free to ⭐ the repo and open issues / PRs!
+
+---
+
+## ☕ Support Developer
+
+If you find this project helpful, consider supporting the developer:
+
+- **Saweria:** https://saweria.co/fiqtor
+- **Buy Me a Coffee:** https://buymeacoffee.com/fiqtor
