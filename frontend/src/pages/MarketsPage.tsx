@@ -116,10 +116,10 @@ export function MarketsPage() {
   const movers = coins.filter((c) => c.price_change_percentage_24h !== null);
   const gainers = [...movers]
     .sort((a, b) => (b.price_change_percentage_24h ?? 0) - (a.price_change_percentage_24h ?? 0))
-    .slice(0, 4);
+    .slice(0, 3);
   const losers = [...movers]
     .sort((a, b) => (a.price_change_percentage_24h ?? 0) - (b.price_change_percentage_24h ?? 0))
-    .slice(0, 4);
+    .slice(0, 3);
   const breadth = {
     up: movers.filter((c) => (c.price_change_percentage_24h ?? 0) > 0).length,
     total: movers.length,
@@ -187,37 +187,46 @@ export function MarketsPage() {
         {globalQ.isLoading ? (
           <Skeleton className="h-36" />
         ) : globalQ.data ? (
-          <Card className="flex flex-col justify-between gap-3">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                {t('markets.globalCap')}
-              </div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold tabular">
-                  {formatCompact(globalQ.data.totalMarketCap, currency)}
-                </span>
-                <span className={clsx('text-xs font-semibold tabular', classForChange(globalQ.data.marketCapChange24h))}>
-                  {formatPercent(globalQ.data.marketCapChange24h)}
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 border-t border-[var(--color-border)]/70 pt-2.5 text-xs">
+          <Card className="flex flex-col justify-between gap-2.5 p-3.5">
+            <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-slate-500">{t('markets.volume24h')}</div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  {t('markets.globalCap')}
+                </div>
+                <div className="mt-0.5 flex items-baseline gap-2">
+                  <span className="text-xl font-bold tabular">
+                    {formatCompact(globalQ.data.totalMarketCap, currency)}
+                  </span>
+                  <span className={clsx('text-xs font-semibold tabular', classForChange(globalQ.data.marketCapChange24h))}>
+                    {formatPercent(globalQ.data.marketCapChange24h)}
+                  </span>
+                </div>
+              </div>
+              <span className="rounded bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-medium text-slate-400 tabular">
+                {globalQ.data.activeCryptocurrencies.toLocaleString()} coins
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 border-t border-[var(--color-border)]/70 pt-2 text-xs">
+              <div>
+                <div className="text-[11px] text-slate-500">{t('markets.volume24h')}</div>
                 <div className="font-semibold tabular">{formatCompact(globalQ.data.totalVolume, currency)}</div>
               </div>
               <div>
-                <div className="text-slate-500">{t('markets.btcDominance')}</div>
+                <div className="text-[11px] text-slate-500">{t('markets.btcDominance')}</div>
                 <div className="font-semibold tabular">
                   {formatNumber(globalQ.data.btcDominance, 1)}% · ETH {formatNumber(globalQ.data.ethDominance, 1)}%
                 </div>
               </div>
             </div>
-            {advanced && breadth.total > 0 && (
+
+            {breadth.total > 0 && (
               <div>
                 <div className="mb-1 flex justify-between text-[11px] text-slate-400">
                   <span>{t('markets.breadth')}</span>
-                  <span className="tabular font-medium">{breadth.up}/{breadth.total} up</span>
+                  <span className="font-medium tabular">
+                    {breadth.up}/{breadth.total} up ({formatNumber(upPct, 0)}%)
+                  </span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-down/30">
                   <div className="h-full rounded-full bg-up" style={{ width: `${upPct}%` }} />
@@ -228,29 +237,51 @@ export function MarketsPage() {
         ) : null}
 
         {contextQ.data ? (
-          <Card className="flex flex-col justify-between gap-3">
+          <Card className="flex flex-col justify-between gap-2.5 p-3.5">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                 {t('markets.altseason')}
               </div>
               <span className="rounded bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
                 {contextQ.data.altseasonLabel}
               </span>
             </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold tabular">
-                {formatNumber(contextQ.data.altseasonIndex, 0)}
+
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-1">
+                <span className="text-xl font-bold tabular">
+                  {formatNumber(contextQ.data.altseasonIndex, 0)}
+                </span>
+                <span className="text-xs text-slate-500">/ 100</span>
+              </div>
+              <span className="text-[11px] text-slate-400 tabular">
+                Vol 30d: {formatNumber(contextQ.data.btcVolatility30d, 1)}%
               </span>
-              <span className="text-xs text-slate-500">/ 100</span>
             </div>
+
+            <div className="grid grid-cols-2 gap-2 border-t border-[var(--color-border)]/70 pt-2 text-xs">
+              <div>
+                <div className="text-[11px] text-slate-500">BTC (30d)</div>
+                <div className={clsx('font-semibold tabular', classForChange(contextQ.data.btcReturn30d))}>
+                  {formatPercent(contextQ.data.btcReturn30d)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-500">Alts (30d)</div>
+                <div className={clsx('font-semibold tabular', classForChange(contextQ.data.altReturn30d))}>
+                  {formatPercent(contextQ.data.altReturn30d)}
+                </div>
+              </div>
+            </div>
+
             <div>
               <div className="mb-1 flex justify-between text-[10px] text-slate-500">
                 <span>Bitcoin</span>
                 <span>Altcoin</span>
               </div>
-              <div className="relative h-2 overflow-hidden rounded-full bg-gradient-to-r from-amber-500 via-slate-400 to-accent">
+              <div className="relative h-1.5 overflow-hidden rounded-full bg-gradient-to-r from-amber-500 via-slate-400 to-accent">
                 <div
-                  className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--color-bg)] bg-white shadow"
+                  className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--color-bg)] bg-white shadow"
                   style={{ left: `${Math.min(100, Math.max(0, contextQ.data.altseasonIndex))}%` }}
                 />
               </div>
@@ -261,16 +292,30 @@ export function MarketsPage() {
         ) : null}
 
         {fngQ.data ? (
-          <Card className="flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <Card className="flex flex-col justify-between gap-2.5 p-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                 <Flame size={13} className="text-accent" aria-hidden />
                 {t('markets.fearGreed')}
               </div>
-              <div className="text-2xl font-bold tabular">{fngQ.data.value}</div>
-              <div className="text-xs font-medium text-slate-400">{fngQ.data.classification}</div>
+              <span className="rounded bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                {fngQ.data.classification}
+              </span>
             </div>
-            <Gauge value={fngQ.data.value} />
+
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-2xl font-bold tabular">{fngQ.data.value}</div>
+                <div className="text-[11px] text-slate-500">Index / 100</div>
+              </div>
+              <Gauge value={fngQ.data.value} />
+            </div>
+
+            <div className="flex justify-between border-t border-[var(--color-border)]/70 pt-2 text-[10px] text-slate-500">
+              <span>0 · Extreme Fear</span>
+              <span>50 · Neutral</span>
+              <span>100 · Greed</span>
+            </div>
           </Card>
         ) : fngQ.isLoading ? (
           <Skeleton className="h-36" />
